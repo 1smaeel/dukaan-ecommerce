@@ -77,3 +77,5 @@ packages/cli/templates/dashboard-starter
 *.tsbuildinfo
 .claude/scheduled_tasks.lock
 CLAUDE.local.md
+.vercel
+/.env.local
