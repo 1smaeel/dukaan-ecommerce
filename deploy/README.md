@@ -31,7 +31,7 @@ Run it from the repository root. Set `ENABLE_EXPERIMENTAL_COREPACK=1` in the Ver
 
 ```bash
 cd storefront
-npx vercel deploy --prod
+npx vercel deploy --prod --local-config ../deploy/vercel/storefront.json
 ```
 
 Environment variables in the Vercel project:
