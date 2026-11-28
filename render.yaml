@@ -1,12 +1,14 @@
 # Render Blueprint for the Spree backend (API) and its Postgres database.
 # The admin dashboard and storefront run on Vercel — see deploy/README.md.
+#
+# Free plans: the web service sleeps after 15 minutes without traffic (the
+# next request waits about a minute), and the free database expires after
+# 30 days unless upgraded.
 services:
   - type: web
     name: dukaan-backend
     runtime: docker
-    # The backend (Puma plus the in-process job workers) uses about 500 MB idle,
-    # so the 512 MB free and starter plans run out of memory under load.
-    plan: standard
+    plan: free
     dockerfilePath: ./deploy/render/Dockerfile
     dockerContext: .
     healthCheckPath: /up
@@ -19,18 +21,25 @@ services:
         generateValue: true
       - key: JWT_SECRET_KEY
         generateValue: true
-      - key: MALLOC_ARENA_MAX
-        value: "2"
       - key: RAILS_LOG_LEVEL
         value: info
       - key: MISSION_CONTROL_USER
         value: jobs
       - key: MISSION_CONTROL_PASSWORD
         generateValue: true
+      # Fits the free plan's 512 MB: jobs run as threads inside Puma instead of
+      # forked processes (about 385 MB idle, 440 MB under load, measured with a
+      # 512 MB cap). Bulk imports or heavy image processing can still exceed it.
+      - key: SOLID_QUEUE_MODE
+        value: async
+      - key: JOB_THREADS
+        value: "2"
+      - key: MALLOC_ARENA_MAX
+        value: "2"
 
 databases:
   - name: dukaan-db
-    plan: basic-256mb
+    plan: free
     databaseName: spree
     postgresMajorVersion: "18"
     ipAllowList: []

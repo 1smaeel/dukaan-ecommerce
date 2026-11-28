@@ -35,6 +35,11 @@ RUN git init -q /rails && cd /rails && \
 
 COPY spree /spree/spree
 
+# SOLID_QUEUE_MODE=async runs the job supervisor, workers, dispatcher and
+# scheduler as threads inside Puma instead of forked processes — one copy of
+# the app in memory instead of five, which is what fits a 512 MB instance.
+RUN echo 'solid_queue_mode :async if ENV["SOLID_QUEUE_MODE"] == "async"' >> config/puma.rb
+
 # The lockfile pins the released gems; re-resolving against the local engines
 # rewrites it with a PATH block, which is why BUNDLE_DEPLOYMENT stays off here.
 RUN bundle install && \

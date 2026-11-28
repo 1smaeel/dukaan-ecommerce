@@ -15,7 +15,7 @@ Vercel cannot run the backend: it needs a long-running Rails server, a Postgres 
 3. Check `https://dukaan-backend.onrender.com/up` answers. If Render gave the service a different address, update the two rewrite destinations in `deploy/vercel/dashboard.json`.
 4. Create the first admin account with the one-time link printed by `bin/rails spree:setup:token` (Render **Shell** tab), opened on the deployed dashboard.
 
-The plan in `render.yaml` is `standard` (2 GB): the backend uses about 500 MB while idle, so the 512 MB free and starter plans run out of memory.
+Both the web service and the database use Render's free plans. The free web service sleeps after 15 minutes without traffic (the next visitor waits about a minute), and the free database expires after 30 days unless upgraded. Background jobs run inside the web process to fit the 512 MB memory limit; bulk imports or heavy image processing may need a paid plan.
 
 ## 2. Admin dashboard on Vercel
 
