@@ -35,10 +35,24 @@ RUN git init -q /rails && cd /rails && \
 
 COPY spree /spree/spree
 
+# Drop add-ons this deployment does not use, to fit a 512 MB instance: the
+# dashboard is hosted on Vercel, and EasyPost, Meilisearch, OpenTelemetry,
+# extra backend translations and Sentry are not configured.
+RUN sed -i -E "/gem '(spree_dashboard|spree_easypost|spree_meilisearch|spree_opentelemetry|spree_i18n|sentry-rails|sentry-ruby)'/d" Gemfile && \
+  rm -f config/initializers/sentry.rb
+
 # SOLID_QUEUE_MODE=async runs the job supervisor, workers, dispatcher and
 # scheduler as threads inside Puma instead of forked processes — one copy of
 # the app in memory instead of five, which is what fits a 512 MB instance.
 RUN echo 'solid_queue_mode :async if ENV["SOLID_QUEUE_MODE"] == "async"' >> config/puma.rb
+
+# RAILS_YJIT=false skips the YJIT compiler, which trades memory for speed.
+RUN echo 'Rails.application.config.yjit = false if ENV["RAILS_YJIT"] == "false"' > config/initializers/yjit_switch.rb
+
+# RAILS_EAGER_LOAD=false loads application code on first use instead of at
+# boot, so code paths nobody calls never take up memory.
+RUN sed -i 's/config.eager_load = true/config.eager_load = ENV.fetch("RAILS_EAGER_LOAD", "true") == "true"/' config/environments/production.rb && \
+  grep -q 'RAILS_EAGER_LOAD' config/environments/production.rb
 
 # The lockfile pins the released gems; re-resolving against the local engines
 # rewrites it with a PATH block, which is why BUNDLE_DEPLOYMENT stays off here.

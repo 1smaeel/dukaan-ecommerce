@@ -12,10 +12,10 @@ Vercel cannot run the backend: it needs a long-running Rails server, a Postgres 
 
 1. In Render, choose **New → Blueprint** and connect this GitHub repository (pick the branch that contains `render.yaml`).
 2. Render creates the `dukaan-backend` web service and the `dukaan-db` database. The first deploy builds the image, creates the database, loads the schema and seeds a default store.
-3. Check `https://dukaan-backend.onrender.com/up` answers. If Render gave the service a different address, update the two rewrite destinations in `deploy/vercel/dashboard.json`.
+3. Check `https://dukaan-backend-fmkn.onrender.com/up` answers. If Render gave the service a different address, update the two rewrite destinations in `deploy/vercel/dashboard.json`.
 4. Create the first admin account with the one-time link printed by `bin/rails spree:setup:token` (Render **Shell** tab), opened on the deployed dashboard.
 
-Both the web service and the database use Render's free plans. The free web service sleeps after 15 minutes without traffic (the next visitor waits about a minute), and the free database expires after 30 days unless upgraded. Background jobs run inside the web process to fit the 512 MB memory limit; bulk imports or heavy image processing may need a paid plan.
+Both the web service and the database use Render's free plans. The free web service sleeps after 15 minutes without traffic (the next visitor waits about a minute), and the free database expires after 30 days unless upgraded. To fit the 512 MB memory limit, the Render image leaves out add-ons this deployment does not use (the backend-hosted dashboard, EasyPost, Meilisearch, OpenTelemetry, extra translations, Sentry), and background jobs run inside the web process. Bulk imports or heavy image processing may still need a paid plan.
 
 ## 2. Admin dashboard on Vercel
 
@@ -38,7 +38,7 @@ npx vercel deploy --prod --local-config ../deploy/vercel/storefront.json
 
 Environment variables in the Vercel project:
 
-- `SPREE_API_URL` — the backend address, e.g. `https://dukaan-backend.onrender.com`
+- `SPREE_API_URL` — the backend address, e.g. `https://dukaan-backend-fmkn.onrender.com`
 - `SPREE_PUBLISHABLE_KEY` — the store's publishable key (`pk_…`), shown in the dashboard under **Settings → API keys**
 - `NEXT_PUBLIC_SITE_URL` — the storefront's own Vercel address
 

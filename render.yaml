@@ -27,15 +27,20 @@ services:
         value: jobs
       - key: MISSION_CONTROL_PASSWORD
         generateValue: true
-      # Fits the free plan's 512 MB: jobs run as threads inside Puma instead of
-      # forked processes (about 385 MB idle, 440 MB under load, measured with a
-      # 512 MB cap). Bulk imports or heavy image processing can still exceed it.
+      # Fits the free plan's 512 MB together with the add-ons the Dockerfile
+      # removes: jobs run as threads inside Puma, fewer threads, no YJIT, and
+      # jemalloc returns freed memory sooner. Measured about 290 MB idle and
+      # 320 MB peak through first-run setup and concurrent API traffic.
       - key: SOLID_QUEUE_MODE
         value: async
+      - key: RAILS_MAX_THREADS
+        value: "2"
       - key: JOB_THREADS
-        value: "2"
-      - key: MALLOC_ARENA_MAX
-        value: "2"
+        value: "1"
+      - key: RAILS_YJIT
+        value: "false"
+      - key: MALLOC_CONF
+        value: narenas:2,background_thread:true,dirty_decay_ms:1000,muzzy_decay_ms:0
 
 databases:
   - name: dukaan-db
