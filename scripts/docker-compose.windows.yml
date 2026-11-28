@@ -1,0 +1,18 @@
+# Windows twin of scripts/docker-compose.edge.yml. The edge overlay mounts the
+# monorepo at its own host path, which only works when host and container
+# paths look alike (macOS/Linux). Here the monorepo is mounted at /spree and
+# SPREE_PATH points there, so the Gemfile's path gems resolve in the container.
+#
+#   cd server && docker compose -f docker-compose.dev.yml -f ../scripts/docker-compose.windows.yml up -d web
+services:
+  web:
+    environment:
+      SPREE_PATH: /spree
+    volumes:
+      - ..:/spree
+    entrypoint: []
+    command:
+      [
+        "sh", "-c",
+        "(bundle check || bundle install) && bin/rails spree:install:migrations db:prepare && exec bin/rails server -b 0.0.0.0 -p 3000"
+      ]

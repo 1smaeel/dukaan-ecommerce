@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "pnpm turbo build --filter=@spree/dashboard-starter",
+  "outputDirectory": "packages/dashboard-starter/dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://dukaan-backend.onrender.com/api/:path*" },
+    { "source": "/rails/:path*", "destination": "https://dukaan-backend.onrender.com/rails/:path*" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

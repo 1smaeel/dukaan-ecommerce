@@ -1,0 +1,36 @@
+# Render Blueprint for the Spree backend (API) and its Postgres database.
+# The admin dashboard and storefront run on Vercel — see deploy/README.md.
+services:
+  - type: web
+    name: dukaan-backend
+    runtime: docker
+    # The backend (Puma plus the in-process job workers) uses about 500 MB idle,
+    # so the 512 MB free and starter plans run out of memory under load.
+    plan: standard
+    dockerfilePath: ./deploy/render/Dockerfile
+    dockerContext: .
+    healthCheckPath: /up
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dukaan-db
+          property: connectionString
+      - key: SECRET_KEY_BASE
+        generateValue: true
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: MALLOC_ARENA_MAX
+        value: "2"
+      - key: RAILS_LOG_LEVEL
+        value: info
+      - key: MISSION_CONTROL_USER
+        value: jobs
+      - key: MISSION_CONTROL_PASSWORD
+        generateValue: true
+
+databases:
+  - name: dukaan-db
+    plan: basic-256mb
+    databaseName: spree
+    postgresMajorVersion: "18"
+    ipAllowList: []
