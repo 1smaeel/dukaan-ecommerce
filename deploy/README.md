@@ -29,6 +29,8 @@ Run it from the repository root. Set `ENABLE_EXPERIMENTAL_COREPACK=1` in the Ver
 
 ## 3. Storefront on Vercel
 
+Deploy the backend first: the storefront build reads store data from the API, so it fails while the backend is unreachable.
+
 ```bash
 cd storefront
 npx vercel deploy --prod --local-config ../deploy/vercel/storefront.json
